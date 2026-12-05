@@ -1,10 +1,11 @@
 using System.Globalization;
+using System.Diagnostics.CodeAnalysis;
 
 namespace LogAnalyzer;
 
 public class LogLineParser
 {
-    public static bool TryParse(string line, out LogEntry? entry)
+    public static bool TryParse(string line, [NotNullWhen(true)] out LogEntry? entry)
     {
         int? duration = null;
         entry = null;
