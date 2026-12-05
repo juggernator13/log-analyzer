@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace LogAnalyzer;
 
 public class Options
@@ -18,7 +20,7 @@ public class Options
         Files = files;
     }
 
-    public static bool TryParse(string[] args, out Options? options, out string? error)
+    public static bool TryParse(string[] args, [NotNullWhen(true)] out Options? options, out string? error)
     {
         int parallel = DefParallel;
         int top = DefTop;

@@ -1,0 +1,59 @@
+namespace LogAnalyzer;
+
+public class ConsoleReport
+{
+    public static void Write(TotalStats stats, int top, TextWriter output)
+    {
+        output.WriteLine("=== Files ===");
+
+        foreach (var s in stats.Files)
+        {
+            output.WriteLine($"{s.Path} {s.Status} lines {s.TotalLines}, parsed {s.ParsedLines}, malformed {s.BrokenLines}");
+            foreach (var b in s.BrokenSamples)
+            {
+                output.WriteLine($"line {b.LineNumber}: {b.Text}");
+            }
+            output.WriteLine("...");
+        }
+
+        output.WriteLine();
+
+        output.WriteLine("=== Summary ===");
+        output.WriteLine($"Lines {stats.TotalLines}, parsed {stats.ParsedLines}, malformed {stats.BrokenLines}");
+        output.WriteLine($"Period: {stats.MinTime} - {stats.MaxTime}");
+        output.WriteLine($"Elapsed time: {stats.Elapsed}");
+
+        output.WriteLine();
+
+        output.WriteLine("=== Levels ===");
+        foreach (var l in stats.LevelCounts)
+        {
+            output.WriteLine($"{l.Key} {l.Value}");
+        }
+
+        output.WriteLine();
+
+        output.WriteLine($"=== Top {top} Error Sources ===");
+
+        foreach (var (index, e) in stats.ErrorsBySource.GetTop(top).Index())
+        {
+            output.WriteLine($"{index + 1}. {e.Key} {e.Value}");
+        }
+
+        output.WriteLine();
+
+        output.WriteLine("=== Duration by Source (ms) ===");
+
+        foreach (var d in stats.DurationsBySource)
+        {
+            output.WriteLine($"{d.Key} average {d.Value.Average} max {d.Value.MaxDuration}");
+        }
+
+        output.WriteLine($"=== Top {top} Errors ===");
+
+        foreach (var (index, e) in stats.ErrorTemplates.GetTop(top).Index())
+        {
+            output.WriteLine($"{index + 1}. {e.Key}     {e.Value}");
+        }
+    }
+}
