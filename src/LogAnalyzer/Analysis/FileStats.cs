@@ -1,11 +1,13 @@
 namespace LogAnalyzer;
 
-public class FileStats
+public class FileStats(string path)
 {
-    public string Path { get; private set; }
+    public string Path { get; private set; } = path;
 
     public FileStatus Status { get; private set; } = FileStatus.Ok;
 
+    public string? Error { get; private set; } 
+    
     public long TotalLines { get; private set; }
     public long ParsedLines { get; private set; }
     public long BrokenLines { get; private set; }
@@ -21,11 +23,6 @@ public class FileStats
 
     public DateTime? MinTime { get; private set; }
     public DateTime? MaxTime { get; private set; }
-
-    public FileStats(string path)
-    {
-        Path = path;
-    }
 
     public void AddEntry(LogEntry entry)
     {
@@ -74,5 +71,11 @@ public class FileStats
             BrokenLine brokenLine = new(lineNumber, text);
             _brokenSamples.Add(brokenLine);
         }
+    }
+    
+    public void MarkFailed(string error)
+    {
+        Status = FileStatus.Failed;
+        Error = error;
     }
 }

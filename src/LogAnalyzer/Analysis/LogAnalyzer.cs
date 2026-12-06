@@ -5,20 +5,43 @@ namespace LogAnalyzer;
 
 public class LogAnalyzer
 {
-    private async Task<FileStats> ReadFileAsync(string path, CancellationToken cancellationToken)
+    private async Task<FileStats> ReadFileAsync(
+        string path,
+        CancellationToken cancellationToken)
     {
         FileStats fileStats = new(path);
-        await foreach (var (index, line) in File.ReadLinesAsync(path, cancellationToken).Index())
+
+        try
         {
-            if (LogLineParser.TryParse(line, out LogEntry? entry))
+            await foreach (var (index, line) in File.ReadLinesAsync(path, cancellationToken).Index())
             {
-                fileStats.AddEntry(entry);
-            }
-            else
-            {
-                fileStats.AddBroken(index + 1, line);
+                if (LogLineParser.TryParse(line, out LogEntry? entry))
+                {
+                    fileStats.AddEntry(entry);
+                }
+                else
+                {
+                    fileStats.AddBroken(index + 1, line);
+                }
             }
         }
+        catch (FileNotFoundException)
+        {
+            fileStats.MarkFailed("File not found");
+        }
+        catch (DirectoryNotFoundException)
+        {
+            fileStats.MarkFailed("Directory not found");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            fileStats.MarkFailed("Access denied");
+        }
+        catch (IOException)
+        {
+            fileStats.MarkFailed("Read error");
+        }
+
         return fileStats;
     }
 
