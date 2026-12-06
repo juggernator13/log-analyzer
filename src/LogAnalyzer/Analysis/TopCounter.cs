@@ -16,7 +16,10 @@ public class TopCounter<TKey> where TKey : notnull
     {
         foreach (var item in other._counts)
         {
-            _counts.TryAdd(item.Key, item.Value);
+            if (!_counts.TryAdd(item.Key, item.Value))
+            {
+                _counts[item.Key] += item.Value;
+            }
         }
     }
 

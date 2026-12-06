@@ -1,6 +1,6 @@
 namespace LogAnalyzer;
 
-public class ConsoleReport
+public static class ConsoleReport
 {
     public static void Write(TotalStats stats, int top, TextWriter output)
     {
@@ -48,6 +48,8 @@ public class ConsoleReport
         {
             output.WriteLine($"{d.Key} average {d.Value.Average} max {d.Value.MaxDuration}");
         }
+        
+        output.WriteLine();
 
         output.WriteLine($"=== Top {top} Errors ===");
 
