@@ -48,6 +48,8 @@ public static class ConsoleReport
         {
             output.WriteLine($"{d.Key} average {d.Value.Average} max {d.Value.MaxDuration}");
         }
+        
+        output.WriteLine();
 
         output.WriteLine($"=== Top {top} Errors ===");
 
