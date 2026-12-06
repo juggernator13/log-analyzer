@@ -5,14 +5,23 @@ public static class ConsoleReport
     public static void Write(TotalStats stats, int top, TextWriter output)
     {
         output.WriteLine("=== Files ===");
-
+        
         foreach (var s in stats.Files)
         {
-            output.WriteLine($"{s.Path} {s.Status} lines {s.TotalLines}, parsed {s.ParsedLines}, malformed {s.BrokenLines}");
-            foreach (var b in s.BrokenSamples)
+            if (s.Status == FileStatus.Ok)
             {
-                output.WriteLine($"line {b.LineNumber}: {b.Text}");
+                output.WriteLine(
+                    $"{s.Path}  {s.Status}  lines {s.TotalLines}, parsed {s.ParsedLines}, malformed {s.BrokenLines}");
+                foreach (var b in s.BrokenSamples)
+                {
+                    output.WriteLine($"line {b.LineNumber}: {b.Text}");
+                }
             }
+            else
+            {
+                output.WriteLine($"{s.Path}  {s.Status}  {s.Error}");
+            }
+
             output.WriteLine("...");
         }
 
@@ -46,7 +55,7 @@ public static class ConsoleReport
 
         foreach (var d in stats.DurationsBySource)
         {
-            output.WriteLine($"{d.Key} average {d.Value.Average} max {d.Value.MaxDuration}");
+            output.WriteLine($"{d.Key}  average {d.Value.Average}  max {d.Value.MaxDuration}");
         }
         
         output.WriteLine();
@@ -55,7 +64,7 @@ public static class ConsoleReport
 
         foreach (var (index, e) in stats.ErrorTemplates.GetTop(top).Index())
         {
-            output.WriteLine($"{index + 1}. {e.Key}     {e.Value}");
+            output.WriteLine($"{index + 1}. {e.Key}  {e.Value}");
         }
     }
 }
