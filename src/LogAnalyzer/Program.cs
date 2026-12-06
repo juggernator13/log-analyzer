@@ -1,6 +1,6 @@
 ﻿namespace LogAnalyzer;
 
-class Program
+static class Program
 {
     static readonly LogAnalyzer LogAnalyzer = new();
 

@@ -25,7 +25,7 @@ public class Options
         int parallel = DefParallel;
         int top = DefTop;
         string? outPath = null;
-        List<string> files = new List<string>();
+        List<string> files = new();
         error = null;
         options = null;
 

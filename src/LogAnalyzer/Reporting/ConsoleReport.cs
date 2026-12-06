@@ -1,6 +1,6 @@
 namespace LogAnalyzer;
 
-public class ConsoleReport
+public static class ConsoleReport
 {
     public static void Write(TotalStats stats, int top, TextWriter output)
     {
