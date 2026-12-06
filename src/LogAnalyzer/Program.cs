@@ -1,6 +1,4 @@
-﻿using System.Reflection.Metadata;
-
-namespace LogAnalyzer;
+﻿namespace LogAnalyzer;
 
 static class Program
 {
@@ -17,9 +15,9 @@ static class Program
         CancellationTokenSource cts = new();
         
         TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
-
+        
         ConsoleReport.Write(stats, options.Top, Console.Out);
 
-        return 0;
+        return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
     }
 }
