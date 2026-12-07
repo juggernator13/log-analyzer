@@ -5,6 +5,8 @@ public class TotalStats
     private readonly List<FileStats> _files = new();
     private readonly Dictionary<LogLevel, long> _levelCounts = new();
     private readonly Dictionary<string, DurationStats> _durationsBySource = new();
+    
+    public bool IsIncomplete { get; private set; }
 
     public IReadOnlyList<FileStats> Files => _files;
 
@@ -68,5 +70,10 @@ public class TotalStats
     public void SetElapsed(TimeSpan elapsed)
     {
         Elapsed = elapsed;
+    }
+    
+    public void MarkIncomplete()
+    {
+        IsIncomplete = true;
     }
 }

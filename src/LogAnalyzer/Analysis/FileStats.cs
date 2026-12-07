@@ -78,4 +78,9 @@ public class FileStats(string path)
         Status = FileStatus.Failed;
         Error = error;
     }
+    
+    public void MarkCancelled()
+    {
+        Status = FileStatus.Cancelled;
+    }
 }
