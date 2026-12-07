@@ -2,9 +2,9 @@ namespace LogAnalyzer;
 
 public class LogEntry
 {
-    public DateTime Time { get; set; }
-    public LogLevel Level { get; set; }
-    public string Origin { get; set; } = "";
+    public DateTime Time { get; init; }
+    public LogLevel Level { get; init; }
+    public string Origin { get; init; } = "";
     public int? Duration;
-    public string Message { get; set; } = "";
+    public string Message { get; init; } = "";
 }

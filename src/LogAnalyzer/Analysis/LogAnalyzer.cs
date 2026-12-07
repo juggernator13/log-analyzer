@@ -5,15 +5,14 @@ namespace LogAnalyzer;
 
 public class LogAnalyzer
 {
-    private async Task<FileStats> ReadFileAsync(
-        string path,
-        CancellationToken cancellationToken)
+    private async Task<FileStats> ReadFileAsync(string path, CancellationToken cancellationToken)
     {
         FileStats fileStats = new(path);
 
         try
         {
-            await foreach (var (index, line) in File.ReadLinesAsync(path, cancellationToken).Index())
+            await foreach (var (index, line) in File.ReadLinesAsync(path, cancellationToken).Index()
+                               .WithCancellation(cancellationToken))
             {
                 if (LogLineParser.TryParse(line, out LogEntry? entry))
                 {
@@ -41,6 +40,10 @@ public class LogAnalyzer
         {
             fileStats.MarkFailed("Read error");
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            fileStats.MarkCancelled();
+        }
 
         return fileStats;
     }
@@ -59,18 +62,34 @@ public class LogAnalyzer
             };
         
         ConcurrentBag<FileStats> results = new();
-        
-        await Parallel.ForEachAsync(files, options, async (file, token) =>
+        try
         {
-            FileStats fileStats = await ReadFileAsync(file, token);
-            results.Add(fileStats);
-        });
+            await Parallel.ForEachAsync(files, options, async (file, token) =>
+            {
+                FileStats fileStats = await ReadFileAsync(file, token);
+                results.Add(fileStats);
+            });
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            totalStats.MarkIncomplete();
+        }
 
+        if (cancellationToken.IsCancellationRequested)
+        {
+            foreach (var file in files)
+            {
+                FileStats fileStats = new(file);
+                fileStats.MarkCancelled();
+                results.Add(fileStats);
+            }
+        }
+        
         foreach (FileStats fileStats in results)
         {
             totalStats.Add(fileStats);
         }
-
+        
         stopwatch.Stop();
 
         totalStats.SetElapsed(stopwatch.Elapsed);

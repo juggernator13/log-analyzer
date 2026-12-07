@@ -12,12 +12,31 @@ static class Program
             return 1;
         }
         
-        CancellationTokenSource cts = new();
-        
-        TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
-        
-        ConsoleReport.Write(stats, options.Top, Console.Out);
+        using CancellationTokenSource cts = new();
 
-        return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
+        ConsoleCancelEventHandler cancelEventHandler = (_, eventArgs) =>
+        {
+            eventArgs.Cancel = true;
+            cts.Cancel();
+        };
+        
+        Console.CancelKeyPress += cancelEventHandler;
+        
+        try
+        {
+            TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
+
+            ConsoleReport.Write(stats, options.Top, Console.Out);
+
+            return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            return 130;
+        }
+        finally
+        {
+            Console.CancelKeyPress -= cancelEventHandler;
+        }
     }
 }

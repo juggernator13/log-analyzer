@@ -4,11 +4,17 @@ public static class ConsoleReport
 {
     public static void Write(TotalStats stats, int top, TextWriter output)
     {
+        if (stats.IsIncomplete)
+        {
+            output.WriteLine();
+            output.WriteLine("INCOMPLETE REPORT: provided by user");
+        }
+        
         output.WriteLine("=== Files ===");
         
         foreach (var s in stats.Files)
         {
-            if (s.Status == FileStatus.Ok)
+            if (s.Status == FileStatus.Ok || s.Status == FileStatus.Cancelled)
             {
                 output.WriteLine(
                     $"{s.Path}  {s.Status}  lines {s.TotalLines}, parsed {s.ParsedLines}, malformed {s.BrokenLines}");
