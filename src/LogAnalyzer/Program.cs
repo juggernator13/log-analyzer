@@ -30,20 +30,29 @@ static class Program
         };
         
         Console.CancelKeyPress += cancelEventHandler;
-        
+
         try
         {
             var _ = LinesProcessed(LogAnalyzer, cts.Token);
-            
+
             TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
-            
+
             ConsoleReport.Write(stats, options.Top, Console.Out);
+            if (options.OutPath != null)
+            {
+                await JsonReport.WriteAsync(stats, options.Top, options.OutPath);
+            }
 
             return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
             return 130;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            Console.Error.WriteLine("Directory not found");
+            return 1;
         }
         finally
         {
