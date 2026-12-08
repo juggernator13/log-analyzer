@@ -4,6 +4,15 @@ static class Program
 {
     static readonly LogAnalyzer LogAnalyzer = new();
 
+    static async Task LinesProcessed(LogAnalyzer analyzer, CancellationToken token)
+    {
+        while (!token.IsCancellationRequested)
+        {
+            await Task.Delay(1000, token);
+            await Console.Error.WriteLineAsync($"Lines processed: {analyzer.LinesProcessed}");
+        }
+    }
+    
     static async Task<int> Main(string[] args)
     {
         if (!Options.TryParse(args, out Options? options, out string? error))
@@ -24,8 +33,10 @@ static class Program
         
         try
         {
+            var _ = LinesProcessed(LogAnalyzer, cts.Token);
+            
             TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
-
+            
             ConsoleReport.Write(stats, options.Top, Console.Out);
 
             return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
