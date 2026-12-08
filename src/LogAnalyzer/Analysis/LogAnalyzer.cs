@@ -5,6 +5,9 @@ namespace LogAnalyzer;
 
 public class LogAnalyzer
 {
+    private long _linesProcessed;
+    public long LinesProcessed { get => _linesProcessed; }
+    
     private async Task<FileStats> ReadFileAsync(string path, CancellationToken cancellationToken)
     {
         FileStats fileStats = new(path);
@@ -22,6 +25,8 @@ public class LogAnalyzer
                 {
                     fileStats.AddBroken(index + 1, line);
                 }
+
+                Interlocked.Increment(ref _linesProcessed);
             }
         }
         catch (FileNotFoundException)
