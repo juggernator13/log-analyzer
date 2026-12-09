@@ -33,7 +33,7 @@ static class Program
 
         try
         {
-            var _ = LinesProcessed(LogAnalyzer, cts.Token);
+            var linesProcessed = LinesProcessed(LogAnalyzer, cts.Token);
 
             TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
 
@@ -43,6 +43,9 @@ static class Program
                 await JsonReport.WriteAsync(stats, options.Top, options.OutPath);
             }
 
+            cts.Cancel();
+            await linesProcessed;
+
             return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -51,7 +54,12 @@ static class Program
         }
         catch (DirectoryNotFoundException)
         {
-            Console.Error.WriteLine("Directory not found");
+            Console.Error.WriteLine($"Output directory does not exist: {options.OutPath}");
+            return 1;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"Access denied while writing report: {options.OutPath}");
             return 1;
         }
         finally
