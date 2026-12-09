@@ -10,7 +10,7 @@ public class Options
     public int Parallel { get; }
     public int Top { get; }
     public string? OutPath { get; }
-    public List<string> Files { get; }
+    public IReadOnlyList<string> Files { get; }
 
     private Options(int parallel, int top, string? outPath, List<string> files)
     {
@@ -93,7 +93,8 @@ public class Options
             {
                 if (Directory.Exists(args[i]))
                 {
-                    string[] dFiles = Directory.GetFiles(args[i], "*.log");
+                    IEnumerable<string> dFiles = Directory.GetFiles(args[i], "*.log")
+                        .OrderBy(f => f, StringComparer.InvariantCultureIgnoreCase);
                     files.AddRange(dFiles);
                 }
                 else

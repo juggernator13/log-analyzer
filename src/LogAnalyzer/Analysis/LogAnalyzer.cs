@@ -53,7 +53,7 @@ public class LogAnalyzer
         return fileStats;
     }
 
-    public async Task<TotalStats> ReadFilesAsync(List<string> files, int parallel, CancellationToken cancellationToken)
+    public async Task<TotalStats> ReadFilesAsync(IReadOnlyList<string> files, int parallel, CancellationToken cancellationToken)
     {
         Stopwatch stopwatch = new();
         stopwatch.Start();
@@ -66,13 +66,14 @@ public class LogAnalyzer
                 CancellationToken = cancellationToken 
             };
         
-        ConcurrentBag<FileStats> results = new();
+        FileStats[] results = new FileStats[files.Count];
         try
         {
-            await Parallel.ForEachAsync(files, options, async (file, token) =>
+            await Parallel.ForEachAsync(files.Index(), options, async (entry, token) =>
             {
+                var (index, file) = entry;
                 FileStats fileStats = await ReadFileAsync(file, token);
-                results.Add(fileStats);
+                results[index] = fileStats;
             });
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -82,18 +83,18 @@ public class LogAnalyzer
 
         if (cancellationToken.IsCancellationRequested)
         {
-            foreach (var file in files)
+            foreach (var (index, file) in files.Index())
             {
                 FileStats fileStats = new(file);
-                fileStats.MarkCancelled();
-                results.Add(fileStats);
+                if (results.All(r => r.Path != fileStats.Path))
+                {
+                    fileStats.MarkCancelled();
+                    results[index] = fileStats;
+                }
             }
         }
-
-        var sortedResults = results
-            .OrderBy(r => r.Path, StringComparer.InvariantCultureIgnoreCase);
         
-        foreach (FileStats fileStats in sortedResults)
+        foreach (FileStats fileStats in results)
         {
             totalStats.Add(fileStats);
         }
