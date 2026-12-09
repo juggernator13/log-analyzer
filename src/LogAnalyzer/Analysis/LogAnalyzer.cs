@@ -66,7 +66,7 @@ public class LogAnalyzer
                 CancellationToken = cancellationToken 
             };
         
-        FileStats[] results = new FileStats[files.Count];
+        FileStats?[] results = new FileStats[files.Count];
         try
         {
             await Parallel.ForEachAsync(files.Index(), options, async (entry, token) =>
@@ -78,25 +78,25 @@ public class LogAnalyzer
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            totalStats.MarkIncomplete();
         }
 
         if (cancellationToken.IsCancellationRequested)
         {
+            totalStats.MarkIncomplete();
             foreach (var (index, file) in files.Index())
             {
-                FileStats fileStats = new(file);
-                if (results.All(r => r.Path != fileStats.Path))
+                if (results[index] == null)
                 {
+                    FileStats fileStats = new(file);
                     fileStats.MarkCancelled();
                     results[index] = fileStats;
                 }
             }
         }
         
-        foreach (FileStats fileStats in results)
+        foreach (FileStats? fileStats in results)
         {
-            totalStats.Add(fileStats);
+            totalStats.Add(fileStats!);
         }
         
         stopwatch.Stop();
