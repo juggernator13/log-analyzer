@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace LogAnalyzer;
 
 public static class ConsoleReport
@@ -35,7 +37,8 @@ public static class ConsoleReport
 
         output.WriteLine("=== Summary ===");
         output.WriteLine($"Lines {stats.TotalLines}, parsed {stats.ParsedLines}, malformed {stats.BrokenLines}");
-        output.WriteLine($"Period: {stats.MinTime} - {stats.MaxTime}");
+        output.WriteLine($"Period: {stats.MinTime?.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)} " +
+                         $"- {stats.MaxTime?.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)}");
         output.WriteLine($"Elapsed time: {stats.Elapsed}");
 
         output.WriteLine();
