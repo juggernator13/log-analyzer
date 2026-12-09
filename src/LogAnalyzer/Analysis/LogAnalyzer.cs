@@ -89,8 +89,11 @@ public class LogAnalyzer
                 results.Add(fileStats);
             }
         }
+
+        var sortedResults = results
+            .OrderBy(r => r.Path, StringComparer.InvariantCultureIgnoreCase);
         
-        foreach (FileStats fileStats in results)
+        foreach (FileStats fileStats in sortedResults)
         {
             totalStats.Add(fileStats);
         }
@@ -98,7 +101,7 @@ public class LogAnalyzer
         stopwatch.Stop();
 
         totalStats.SetElapsed(stopwatch.Elapsed);
-
+        
         return totalStats;
     }
 }
