@@ -6,10 +6,16 @@ static class Program
 
     static async Task LinesProcessed(LogAnalyzer analyzer, CancellationToken token)
     {
-        while (!token.IsCancellationRequested)
+        try
         {
-            await Task.Delay(1000, token);
-            await Console.Error.WriteLineAsync($"Lines processed: {analyzer.LinesProcessed}");
+            while (!token.IsCancellationRequested)
+            {
+                await Task.Delay(1000, token);
+                await Console.Error.WriteLineAsync($"Lines processed: {analyzer.LinesProcessed}");
+            }
+        }
+        catch (OperationCanceledException)
+        {
         }
     }
     
@@ -22,6 +28,8 @@ static class Program
         }
         
         using CancellationTokenSource cts = new();
+        
+        CancellationTokenSource lineProcessedCts = new();
 
         ConsoleCancelEventHandler cancelEventHandler = (_, eventArgs) =>
         {
@@ -33,18 +41,18 @@ static class Program
 
         try
         {
-            var linesProcessed = LinesProcessed(LogAnalyzer, cts.Token);
+            var linesProcessed = LinesProcessed(LogAnalyzer, lineProcessedCts.Token);
 
             TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
-
+            
+            lineProcessedCts.Cancel();
+            await linesProcessed;
+            
             ConsoleReport.Write(stats, options.Top, Console.Out);
             if (options.OutPath != null)
             {
                 await JsonReport.WriteAsync(stats, options.Top, options.OutPath);
             }
-
-            cts.Cancel();
-            await linesProcessed;
 
             return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
         }
