@@ -14,12 +14,13 @@ public class FileStats(string path)
 
     private readonly List<BrokenLine> _brokenSamples = new();
     private readonly Dictionary<LogLevel, long> _levelCounts = new();
+    private readonly Dictionary<string, DurationStats> _durationsBySource = new();
 
     public IReadOnlyList<BrokenLine> BrokenSamples => _brokenSamples;
     public IReadOnlyDictionary<LogLevel, long> LevelCounts => _levelCounts;
     public TopCounter<string> ErrorsBySource { get; } = new();
     public TopCounter<string> ErrorTemplates { get; } = new();
-    public Dictionary<string, DurationStats> DurationsBySource { get; } = new();
+    public IReadOnlyDictionary<string, DurationStats> DurationsBySource =>  _durationsBySource;
 
     public DateTime? MinTime { get; private set; }
     public DateTime? MaxTime { get; private set; }
@@ -46,10 +47,10 @@ public class FileStats(string path)
 
         if (entry.Duration != null)
         {
-            if (!DurationsBySource.TryGetValue(entry.Origin, out var stats))
+            if (!_durationsBySource.TryGetValue(entry.Origin, out var stats))
             {
                 stats = new DurationStats();
-                DurationsBySource[entry.Origin] = stats;
+                _durationsBySource[entry.Origin] = stats;
             }
 
             stats.Add(entry.Duration.Value);

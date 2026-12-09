@@ -3,13 +3,13 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LogAnalyzer;
 
-public class LogLineParser
+public static class LogLineParser
 {
     public static bool TryParse(string line, [NotNullWhen(true)] out LogEntry? entry)
     {
         int? duration = null;
         entry = null;
-        string[] parts = line.Split(" | ");
+        string[] parts = line.Split(" | ", 5);
 
         if (parts.Length != 5)
         {
@@ -23,7 +23,7 @@ public class LogLineParser
         }
 
         bool isLevel = Enum.TryParse(parts[1], ignoreCase: true, out LogLevel level);
-        if (!isLevel || !Enum.IsDefined(level))
+        if (!isLevel || !Enum.IsDefined(level) || !string.Equals(level.ToString(), parts[1], StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
@@ -39,6 +39,11 @@ public class LogLineParser
             {
                 return false;
             }
+        }
+
+        if (string.IsNullOrWhiteSpace(parts[4]))
+        {
+            return false;
         }
 
         entry = new()

@@ -6,7 +6,7 @@ public class DurationStats
     public long Count { get; private set; }
     public long MaxDuration { get; private set; }
 
-    public double Average => Count == 0 ? 0 : Math.Round((double)TotalDuration / Count, 1);
+    public double Average => Count == 0 ? 0 : (double)TotalDuration / Count;
 
     public void Add(long duration)
     {
