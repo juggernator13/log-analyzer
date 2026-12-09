@@ -23,8 +23,12 @@ public class TopCounter<TKey> where TKey : notnull
         }
     }
 
-    public IEnumerable<KeyValuePair<TKey, int>> GetTop(int n)
+    public IReadOnlyList<KeyValuePair<TKey, int>> GetTop(int n)
     {
-        return _counts.OrderByDescending(c => c.Value).Take(n);
+        var results = _counts
+            .OrderByDescending(c => c.Value)
+            .ThenBy(c => c.Key)
+            .Take(n).ToList();
+        return results;
     }
 }
