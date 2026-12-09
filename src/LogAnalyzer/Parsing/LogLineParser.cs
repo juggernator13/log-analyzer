@@ -41,7 +41,7 @@ public static class LogLineParser
             }
         }
 
-        if (string.IsNullOrWhiteSpace(parts[4]))
+        if (string.IsNullOrWhiteSpace(parts[2]))
         {
             return false;
         }
