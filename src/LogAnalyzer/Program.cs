@@ -14,7 +14,7 @@ static class Program
                 await Console.Error.WriteLineAsync($"Lines processed: {analyzer.LinesProcessed}");
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
         }
     }
@@ -29,7 +29,7 @@ static class Program
         
         using CancellationTokenSource cts = new();
         
-        CancellationTokenSource lineProcessedCts = new();
+        using CancellationTokenSource lineProcessedCts = new();
 
         ConsoleCancelEventHandler cancelEventHandler = (_, eventArgs) =>
         {
@@ -54,11 +54,12 @@ static class Program
                 await JsonReport.WriteAsync(stats, options.Top, options.OutPath);
             }
 
+            if (stats.IsIncomplete)
+            {
+                return 130;
+            }
+
             return stats.Files.Any(f => f.Status == FileStatus.Failed) ? 2 : 0;
-        }
-        catch (OperationCanceledException) when (cts.IsCancellationRequested)
-        {
-            return 130;
         }
         catch (DirectoryNotFoundException)
         {
