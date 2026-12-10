@@ -43,4 +43,8 @@ artifacts/
 .DS_Store
 Thumbs.db
 
-.editorconfig
+# Test results
+**/TestResults/
+
+# Code coverage reports
+coveragereport/
