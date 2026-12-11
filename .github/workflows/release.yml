@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test LogAnalyzer.slnx -c Release
+
+      - name: Publish
+        run: |
+          dotnet publish src/LogAnalyzer/LogAnalyzer.csproj -c Release -r linux-x64 \
+            --self-contained -p:PublishSingleFile=true -p:DebugType=none \
+            -p:Version=${GITHUB_REF_NAME#v} -o out
+          mv out/logtool logtool-linux-x64
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" logtool-linux-x64 --generate-notes
