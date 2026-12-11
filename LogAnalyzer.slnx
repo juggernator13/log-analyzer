@@ -1,4 +1,5 @@
 <Solution>
+  <Folder Name="/Solution Items/" />
   <Folder Name="/src/">
     <Project Path="src/LogAnalyzer/LogAnalyzer.csproj" />
   </Folder>
