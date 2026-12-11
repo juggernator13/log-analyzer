@@ -27,5 +27,6 @@ data/
 **/*.DotSettings.user
 tools/
 compose.yml
+out/
 LICENSE
 README.md

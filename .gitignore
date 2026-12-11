@@ -48,3 +48,5 @@ Thumbs.db
 
 # Code coverage reports
 coveragereport/
+
+out/
