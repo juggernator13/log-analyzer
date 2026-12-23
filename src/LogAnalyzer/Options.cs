@@ -66,6 +66,12 @@ public class Options
                 {
                     if (!args[i + 1].StartsWith("--"))
                     {
+                        if (string.IsNullOrWhiteSpace(args[i + 1]))
+                        {
+                            error = $"Wrong value for --out: {args[i + 1]}";
+                    
+                            return false;
+                        }
                         outPath = args[i + 1];
                         i++;
                     }
@@ -91,6 +97,13 @@ public class Options
             }
             else
             {
+                if (string.IsNullOrWhiteSpace(args[i]))
+                {
+                    error = "Path cannot be empty";
+                    
+                    return false;
+                }
+                
                 if (Directory.Exists(args[i]))
                 {
                     IEnumerable<string> dFiles = Directory.GetFiles(args[i], "*.log")
@@ -106,14 +119,17 @@ public class Options
 
         if (files.Count != 0)
         {
-            files = files.Distinct().ToList();
+            files = files.DistinctBy(Path.GetFullPath).ToList();
+
+            if (outPath != null && files.Any(f => Path.GetFullPath(f) == Path.GetFullPath(outPath)))
+            {
+                error = $"Output file is also an input file: {outPath}";
+                return false;
+            }
             options = new(parallel, top, outPath, files);
             return true;
         }
-        else
-        {
-            error = "No .log files found";
-            return false;
-        }
+        error = "No .log files found";
+        return false;
     }
 }
