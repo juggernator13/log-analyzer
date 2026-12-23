@@ -3,9 +3,16 @@ using System.Diagnostics;
 
 namespace LogAnalyzer;
 
+/// <summary>
+/// Параллельно читает лог-файлы и собирает по ним статистику.
+/// </summary>
 public class LogAnalyzer
 {
     private long _linesProcessed;
+
+    /// <summary>
+    /// Сколько строк прочитано на данный момент во всех файлах. Нужно для вывода прогресса.
+    /// </summary>
     public long LinesProcessed { get => _linesProcessed; }
     
     private async Task<FileStats> ReadFileAsync(string path, CancellationToken cancellationToken)
@@ -53,6 +60,15 @@ public class LogAnalyzer
         return fileStats;
     }
 
+    /// <summary>
+    /// Обрабатывает файлы и объединяет результаты в порядке списка.
+    /// Ошибка чтения или отмена не вызывает исключения, а отражается в статусе файла.
+    /// </summary>
+    /// <param name="files">Пути к файлам.</param>
+    /// <param name="parallel">Сколько файлов обрабатывать одновременно. Значение -1 снимает ограничение.</param>
+    /// <param name="cancellationToken">Токен отмены. После отмены возвращается частичный результат.</param>
+    /// <returns>Общая статистика. При отмене <see cref="TotalStats.IsIncomplete"/> равно <see langword="true"/>.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="parallel"/> равен 0 или меньше -1.</exception>
     public async Task<TotalStats> ReadFilesAsync(IReadOnlyList<string> files, int parallel, CancellationToken cancellationToken)
     {
         Stopwatch stopwatch = new();

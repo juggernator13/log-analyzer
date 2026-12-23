@@ -3,8 +3,21 @@ using System.Text.Json.Serialization;
 
 namespace LogAnalyzer;
 
+/// <summary>
+/// Отчёт в формате JSON.
+/// </summary>
 public static class JsonReport
 {
+    /// <summary>
+    /// Сохраняет отчёт в файл. Существующий файл перезаписывается.
+    /// </summary>
+    /// <param name="stats">Общая статистика.</param>
+    /// <param name="top">Сколько позиций сохранять в топах.</param>
+    /// <param name="path">Путь к файлу отчёта. Папка должна существовать.</param>
+    /// <returns>Задача, которая завершается после записи файла.</returns>
+    /// <exception cref="DirectoryNotFoundException">Папка для отчёта не существует.</exception>
+    /// <exception cref="UnauthorizedAccessException">Нет прав на запись или путь указывает на папку.</exception>
+    /// <exception cref="IOException">Ошибка записи, например закончилось место на диске.</exception>
     public static async Task WriteAsync(TotalStats stats, int top, string path)
     {
         var options = new JsonSerializerOptions

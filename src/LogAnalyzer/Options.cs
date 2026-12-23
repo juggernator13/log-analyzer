@@ -2,14 +2,32 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LogAnalyzer;
 
+/// <summary>
+/// Параметры командной строки.
+/// </summary>
 public class Options
 {
     private const int DefTop = 5;
     private const int DefParallel = 4;
 
+    /// <summary>
+    /// Сколько файлов обрабатывать одновременно (<c>--parallel</c>, по умолчанию 4).
+    /// </summary>
     public int Parallel { get; }
+
+    /// <summary>
+    /// Сколько позиций выводить в топах (<c>--top</c>, по умолчанию 5).
+    /// </summary>
     public int Top { get; }
+
+    /// <summary>
+    /// Путь для отчёта JSON (<c>--out</c>) или <see langword="null"/>, если он не нужен.
+    /// </summary>
     public string? OutPath { get; }
+
+    /// <summary>
+    /// Пути к файлам без повторов. Папки уже заменены файлами *.log из них.
+    /// </summary>
     public IReadOnlyList<string> Files { get; }
 
     private Options(int parallel, int top, string? outPath, List<string> files)
@@ -20,6 +38,15 @@ public class Options
         Files = files;
     }
 
+    /// <summary>
+    /// Разбирает аргументы и находит файлы *.log в указанных папках без учёта вложенных.
+    /// </summary>
+    /// <param name="args">Аргументы командной строки.</param>
+    /// <param name="options">Параметры или <see langword="null"/> при ошибке.</param>
+    /// <param name="error">Текст ошибки или <see langword="null"/> при успехе.</param>
+    /// <returns><see langword="true"/>, если аргументы верны и указан хотя бы один файл.</returns>
+    /// <exception cref="UnauthorizedAccessException">Нет прав на чтение указанной папки.</exception>
+    /// <exception cref="IOException">Не удалось прочитать содержимое папки.</exception>
     public static bool TryParse(string[] args, [NotNullWhen(true)] out Options? options, out string? error)
     {
         int parallel = DefParallel;

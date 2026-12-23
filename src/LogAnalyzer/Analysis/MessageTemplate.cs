@@ -1,8 +1,16 @@
 using System.Text;
 namespace LogAnalyzer;
 
+/// <summary>
+/// Строит шаблоны сообщений, чтобы одинаковые ошибки с разными числами считались вместе.
+/// </summary>
 public static class MessageTemplate
 {
+    /// <summary>
+    /// Заменяет каждую группу цифр подряд одним знаком #.
+    /// </summary>
+    /// <param name="message">Текст сообщения из лога.</param>
+    /// <returns>Шаблон, например «Order # not found».</returns>
     public static string PrepareMessage(string message)
     {
         var preparedMessage = new StringBuilder();

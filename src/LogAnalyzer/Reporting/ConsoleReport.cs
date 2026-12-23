@@ -2,8 +2,17 @@ using System.Globalization;
 
 namespace LogAnalyzer;
 
+/// <summary>
+/// Текстовый отчёт.
+/// </summary>
 public static class ConsoleReport
 {
+    /// <summary>
+    /// Выводит отчёт. Если обработка прервана, в начале ставится пометка о неполных данных.
+    /// </summary>
+    /// <param name="stats">Общая статистика.</param>
+    /// <param name="top">Сколько позиций выводить в топах.</param>
+    /// <param name="output">Куда писать отчёт.</param>
     public static void Write(TotalStats stats, int top, TextWriter output)
     {
         if (stats.IsIncomplete)

@@ -3,8 +3,17 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace LogAnalyzer;
 
+/// <summary>
+/// Разбирает строки вида «время | уровень | источник | мс или - | сообщение».
+/// </summary>
 public static class LogLineParser
 {
+    /// <summary>
+    /// Разбирает одну строку лога. Регистр букв в уровне не важен.
+    /// </summary>
+    /// <param name="line">Строка из файла.</param>
+    /// <param name="entry">Запись или <see langword="null"/>, если строка битая.</param>
+    /// <returns><see langword="true"/>, если строка соответствует формату.</returns>
     public static bool TryParse(string line, [NotNullWhen(true)] out LogEntry? entry)
     {
         int? duration = null;
