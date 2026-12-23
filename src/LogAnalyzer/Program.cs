@@ -44,10 +44,10 @@ static class Program
             var linesProcessed = LinesProcessed(LogAnalyzer, lineProcessedCts.Token);
 
             TotalStats stats = await LogAnalyzer.ReadFilesAsync(options.Files, options.Parallel, cts.Token);
-            
+
             lineProcessedCts.Cancel();
             await linesProcessed;
-            
+
             ConsoleReport.Write(stats, options.Top, Console.Out);
             if (options.OutPath != null)
             {
@@ -64,6 +64,11 @@ static class Program
         catch (DirectoryNotFoundException)
         {
             Console.Error.WriteLine($"Output directory does not exist: {options.OutPath}");
+            return 1;
+        }
+        catch (IOException ex)
+        {
+            Console.Error.WriteLine($"Could not write report: {options.OutPath} ({ex.Message})");
             return 1;
         }
         catch (UnauthorizedAccessException)
