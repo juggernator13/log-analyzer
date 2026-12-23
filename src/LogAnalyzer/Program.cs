@@ -33,6 +33,10 @@ static class Program
 
         ConsoleCancelEventHandler cancelEventHandler = (_, eventArgs) =>
         {
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
             eventArgs.Cancel = true;
             cts.Cancel();
         };
