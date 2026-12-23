@@ -64,7 +64,8 @@ public static class ConsoleReport
 
         foreach (var d in stats.DurationsBySource)
         {
-            output.WriteLine($"{d.Key}  average {Math.Round(d.Value.Average, 1)}  max {d.Value.MaxDuration}");
+            output.WriteLine($"{d.Key}  average {Math.Round(d.Value.Average, 1)
+                .ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)}  max {d.Value.MaxDuration}");
         }
         
         output.WriteLine();
