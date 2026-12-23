@@ -106,9 +106,17 @@ public class Options
                 
                 if (Directory.Exists(args[i]))
                 {
-                    IEnumerable<string> dFiles = Directory.GetFiles(args[i], "*.log")
-                        .OrderBy(f => f, StringComparer.InvariantCultureIgnoreCase);
-                    files.AddRange(dFiles);
+                    try
+                    {
+                        IEnumerable<string> dFiles = Directory.GetFiles(args[i], "*.log")
+                            .OrderBy(f => f, StringComparer.InvariantCultureIgnoreCase);
+                        files.AddRange(dFiles);
+                    }
+                    catch (UnauthorizedAccessException)
+                    {
+                        error = $"Access denied to {args[i]}";
+                        return false;
+                    }
                 }
                 else
                 {
