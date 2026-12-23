@@ -59,7 +59,7 @@ public class FileStats(string path)
         if (entry.Level == LogLevel.ERROR || entry.Level == LogLevel.FATAL)
         {
             ErrorsBySource.Increment(entry.Origin);
-            ErrorTemplates.Increment(MessageTemaplate.PrepareMessage(entry.Message));
+            ErrorTemplates.Increment(MessageTemplate.PrepareMessage(entry.Message));
         }
     }
 

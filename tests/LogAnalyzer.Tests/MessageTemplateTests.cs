@@ -11,7 +11,7 @@ public class MessageTemplateTests
     [InlineData("", "")]
     public void PrepareMessage_ReplacesNumbersWithHash(string input, string expected)
     {
-        var preparedMessage = MessageTemaplate.PrepareMessage(input); // замените на имя вашего класса
+        var preparedMessage = MessageTemplate.PrepareMessage(input); // замените на имя вашего класса
 
         Assert.Equal(expected, preparedMessage);
     }

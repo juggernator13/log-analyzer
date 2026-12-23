@@ -1,7 +1,7 @@
 using System.Text;
 namespace LogAnalyzer;
 
-public static class MessageTemaplate
+public static class MessageTemplate
 {
     public static string PrepareMessage(string message)
     {
